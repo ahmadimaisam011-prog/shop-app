@@ -1,0 +1,15 @@
+const C=require('./core.js'),a=require('assert');let n=0;const t=(m,f)=>{f();n++;console.log('ok',m)};
+t('JDN',()=>a.equal(C.g2d(2000,1,1),2451545));
+t('2026-11-28 = 7 قوس 1405',()=>a.deepEqual(C.i2j('2026-11-28'),{jy:1405,jm:9,jd:7}));
+t('Nowruz 1405',()=>a.equal(C.j2i(1405,1,1),'2026-03-21'));
+t('leap Esfand 1403 has 30 days',()=>a.equal(C.ml(1403,12),30));
+t('roundtrip 4000 days',()=>{let s='2015-01-01';for(let i=0;i<4000;i++){const j=C.i2j(s);a.equal(C.j2i(j.jy,j.jm,j.jd),s);s=C.add(s,1)}});
+t('week starts Monday',()=>a.deepEqual(C.wk('2026-11-28'),['2026-11-23','2026-11-29']));
+t('validation',()=>{a.ok(C.vd(-1,5,0,0));a.ok(C.vd(1,5,6,0));a.ok(C.vd(1,5,5,0)===null)});
+const R=[{RecordDate:'2026-11-27',TotalSales:1000,TotalPurchases:600,CreditSales:200,HomeExpenses:100},{RecordDate:'2026-11-28',TotalSales:3000,TotalPurchases:1000,CreditSales:500,HomeExpenses:300}];
+t('summary',()=>{const s=C.S(R,'2026-11-01','2026-11-30');a.equal(s.sales,4000);a.equal(s.cash,3300);a.equal(s.diff,2400);a.equal(s.rem,2000);a.equal(s.avg,2000);a.equal(s.max.RecordDate,'2026-11-28');a.equal(s.min.RecordDate,'2026-11-27')});
+t('empty period',()=>{const s=C.S(R,'2020-01-01','2020-01-31');a.equal(s.n,0);a.equal(s.avg,null)});
+t('compare zero previous',()=>{a.equal(C.cmp(100,0).pct,null);a.equal(C.cmp(150,100).pct,50)});
+t('bills default zero',()=>a.deepEqual(C.B([],()=>true),{e:0,w:0}));
+t('backup validation',()=>{const ok={app:'shop-pwa',version:1,daily:R,bills:[{BillYear:1405,BillMonth:9,ElectricityBill:1,WaterBill:2}]};a.equal(C.vb(ok),null);a.ok(C.vb({}));a.ok(C.vb({...ok,version:9}));a.ok(C.vb({...ok,daily:[R[0],R[0]]}))});
+console.log(n,'tests passed');
